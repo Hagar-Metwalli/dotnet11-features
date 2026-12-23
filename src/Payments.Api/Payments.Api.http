@@ -1,0 +1,25 @@
+@host = http://localhost:5080
+
+### Paid: 200 (send it twice to get AlreadyPaid: 409)
+POST {{host}}/api/orders/1/payment
+Content-Type: application/json
+
+{ "cardToken": "tok_success" }
+
+### CardDeclined: 402
+POST {{host}}/api/orders/2/payment
+Content-Type: application/json
+
+{ "cardToken": "tok_insufficient_funds" }
+
+### OrderNotFound: 404
+POST {{host}}/api/orders/99/payment
+Content-Type: application/json
+
+{ "cardToken": "tok_success" }
+
+### GatewayUnavailable: 503
+POST {{host}}/api/orders/3/payment
+Content-Type: application/json
+
+{ "cardToken": "tok_gateway_down" }
