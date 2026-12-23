@@ -1,81 +1,34 @@
-# C# 15 union types in a payment API
+# .NET 11 features, one small project at a time
 
-A small ASP.NET Core API on .NET 11 that shows one idea: **a method can say every way it can end, and the compiler checks that you handled each one.**
+Small, runnable examples of what is new in .NET 11 and C# 15. Each folder teaches one idea, with a README that explains the problem first and the feature second.
 
-## The problem
+The code goes with my daily .NET 11 lessons on [LinkedIn](https://www.linkedin.com/in/hagarmetwalli/).
 
-```csharp
-bool Pay(int orderId, string cardToken);
-```
+## Projects
 
-It returns `false`. Was the card declined? Is the order already paid? Is the gateway down? The caller can't know, so the user sees "Something went wrong".
+| Folder | What you learn |
+|---|---|
+| [01-union-types](01-union-types) | How one method can return every possible payment result, and how the compiler catches the case you forgot |
 
-## The same method with a union
+More folders are added as the series goes on.
 
-```csharp
-public union PaymentResult(Paid, OrderNotFound, AlreadyPaid, CardDeclined, GatewayUnavailable);
-```
+## How to run a project
 
-The service returns one of these cases, and the controller turns each one into a clear response:
+1. Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+2. Clone the repository:
 
-| Case | HTTP status | What the client can do |
-|---|---|---|
-| `Paid` | 200 | Show the receipt |
-| `CardDeclined` | 402 | Ask for another card |
-| `OrderNotFound` | 404 | Check the order number |
-| `AlreadyPaid` | 409 | Stop, nothing to pay |
-| `GatewayUnavailable` | 503 | Try again later |
-
-## Run it
-
-You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
-
-```bash
-dotnet run --project src/Payments.Api
-```
-
-Open http://localhost:5080, choose an order and a card, and see which case comes back. The same requests are in `src/Payments.Api/Payments.Api.http`.
-
-```bash
-dotnet test
-```
-
-## See what the union gives you
-
-1. In `src/Payments.Core/Payments/PaymentResult.cs`, add a case:
-
-   ```csharp
-   public sealed record FraudSuspected(string Rule);
-
-   public union PaymentResult(Paid, OrderNotFound, AlreadyPaid, CardDeclined, GatewayUnavailable, FraudSuspected);
+   ```bash
+   git clone https://github.com/Hagar-Metwalli/dotnet11-features.git
    ```
 
-2. Run `dotnet build`. It fails with `CS8509` and points at the `switch` in `PaymentsController`, the place that doesn't handle the new case yet.
-3. Add the missing arm, and the build passes.
+3. Open the folder you want and follow its README.
 
-By default `CS8509` is only a warning, and an unhandled case throws at run time. This repository turns it into an error in `Directory.Build.props`.
+These projects are for learning, not for production.
 
-## Structure
+## Questions and ideas
 
-```text
-src/
-  Payments.Core            Orders, payment rules, and the two unions. No dependencies.
-  Payments.Infrastructure  In-memory orders and a fake payment gateway.
-  Payments.Api             Controller, HTTP mapping, and a small test page.
-tests/
-  Payments.Core.Tests      One test per outcome.
-```
-
-There are two unions on purpose. `ChargeResult` is what the gateway can answer, and `PaymentResult` is what a payment can end as. The service translates one into the other, so gateway details never reach the controller.
-
-## When not to use a union
-
-Expected outcomes belong in the union. Real surprises, such as a lost database connection, are still exceptions.
-
-## Not production code
-
-Orders live in memory, the gateway is fake, and two simultaneous requests for one order could both be charged. A real system needs a database, a concurrency check, and an idempotency key sent to the gateway.
+Found a mistake or want an example of another feature? Open an issue.
 
 ## License
 
-MIT
+[MIT](LICENSE)

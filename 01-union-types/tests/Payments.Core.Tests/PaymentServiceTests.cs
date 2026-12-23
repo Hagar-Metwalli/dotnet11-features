@@ -59,6 +59,20 @@ public class PaymentServiceTests
         Assert.Equal(1, gateway.Calls);
     }
 
+    [Fact]
+    public async Task Large_amount_returns_FraudSuspected_without_charging()
+    {
+        var order = new Order(2, 15_000m);
+        var gateway = new StubGateway(new ChargeApproved("R-1"));
+        var service = new PaymentService(new StubOrders(order), gateway, TimeProvider.System);
+
+        var result = await service.PayAsync(2, "any", CancellationToken.None);
+
+        Assert.True(result is FraudSuspected { OrderId: 2 });
+        Assert.Equal(0, gateway.Calls);
+        Assert.Null(order.PaidAt);
+    }
+
     private Task<PaymentResult> PayAsync(int orderId, IPaymentGateway gateway) =>
         new PaymentService(_orders, gateway, TimeProvider.System).PayAsync(orderId, "any", CancellationToken.None);
 
