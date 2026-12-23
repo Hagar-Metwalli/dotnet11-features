@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font: 17px/1.5 system-ui, sans-serif;
+      max-width: 600px;
+      margin: 32px auto;
+      padding: 0 16px;
+      color: #1f2330;
+      background: #f5f5f8;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 0 0 20px;
+    }
+
+    fieldset {
+      border: 1px solid #d5d7e0;
+      border-radius: 12px;
+      background: #fff;
+      margin: 0 0 20px;
+      padding: 8px 16px;
+    }
+
+    legend {
+      font-weight: 600;
+      padding: 0 6px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+    }
+
+      .option + .option {
+        border-top: 1px solid #ececf1;
+      }
+
+      .option input {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: #4a30b0;
+        flex: none;
+      }
+
+    .text {
+      flex: 1;
+    }
+
+      .text small {
+        display: block;
+        color: #5b6072;
+      }
+
+    .price {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .paid {
+      color: #17693a;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #4a30b0;
+      color: #fff;
+      cursor: pointer;
+    }
+
+      button:disabled {
+        opacity: .6;
+        cursor: wait;
+      }
+
+    #result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px solid;
+    }
+
+      #result.good {
+        border-color: #17693a;
+      }
+
+      #result.wait {
+        border-color: #a86400;
+      }
+
+      #result.bad {
+        border-color: #b3261e;
+      }
+
+      #result h2 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+
+      #result p {
+        margin: 0 0 12px;
+      }
+
+    summary {
+      cursor: pointer;
+      color: #4a30b0;
+    }
+
+    pre {
+      background: #1b1535;
+      color: #fff;
+      font-size: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <h1>Checkout</h1>
+
+  <form id="checkout">
+    <fieldset>
+      <legend>Your orders</legend>
+      <div id="orders"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pay with</legend>
+      <label class="option">
+        <input type="radio" name="card" value="tok_success" checked>
+        <span class="text">Card ending 4242 <small>Valid, enough balance</small></span>
+      </label>
+      <label class="option">
+        <input type="radio" name="card" value="tok_insufficient_funds">
+        <span class="text">Card ending 9995 <small>Not enough balance</small></span>
+      </label>
+      <label class="option">
+        <input type="radio" name="card" value="tok_expired_card">
+        <span class="text">Card ending 0069 <small>Expired</small></span>
+      </label>
+      <label class="option">
+        <input type="radio" name="card" value="tok_gateway_down">
+        <span class="text">Card ending 0119 <small>The bank does not answer</small></span>
+      </label>
+    </fieldset>
+
+    <button id="pay">Pay</button>
+  </form>
+
+  <section id="result" aria-live="polite" hidden>
+    <h2 id="title"></h2>
+    <p id="message"></p>
+    <details open>
+      <summary>What the API returned</summary>
+      <pre id="technical"></pre>
+    </details>
+  </section>
+
+  <script>
+        const byId = id => document.getElementById(id);
+        const money = amount => `${amount.toLocaleString('en')} EGP`;
+
+        // The ids and amounts match the orders in InMemoryOrderRepository.cs.
+        const orders = [
+          { id: 1, product: 'Phone case', amount: 100 },
+          { id: 2, product: 'Wireless mouse', amount: 15000 },
+          { id: 3, product: 'Headphones', amount: 300 },
+          { id: 99, product: 'Old order link', note: 'Order #99, removed from the store' }
+        ];
+
+        // One entry for each case of the PaymentResult union.
+        const outcomes = {
+          200: { name: 'Paid',               style: 'good', title: 'Payment complete',       message: b => `You paid ${money(b.amount)}. Receipt: ${b.receiptId}` },
+          402: { name: 'CardDeclined',       style: 'bad',  title: 'Card declined',          message: b => `${b.detail}. Try another card.` },
+          404: { name: 'OrderNotFound',      style: 'bad',  title: 'Order not found',        message: () => 'This order no longer exists. Check your orders list.' },
+          409: { name: 'AlreadyPaid',        style: 'good', title: 'Already paid',           message: () => 'You paid for this order before. You were not charged again.' },
+          422: { name: 'FraudSuspected',     style: 'wait', title: 'We need to review this', message: b => `${b.detail}. Your card was not charged.` },
+          503: { name: 'GatewayUnavailable', style: 'wait', title: 'The bank did not answer', message: () => 'Your card was not charged. Try again in a few minutes.' }
+        };
+
+        function orderOption(order, checked) {
+          const label = document.createElement('label');
+          label.className = 'option';
+          label.innerHTML = '<input type="radio" name="order"><span class="text"><span></span><small></small></span><span class="price"></span>';
+
+          const input = label.querySelector('input');
+          input.value = order.id;
+          input.checked = checked;
+
+          label.querySelector('.text span').textContent = order.product;
+          label.querySelector('small').textContent = order.note ?? `Order #${order.id}`;
+
+          const price = label.querySelector('.price');
+          price.textContent = order.paid ? 'Paid' : order.amount ? money(order.amount) : '';
+          price.classList.toggle('paid', Boolean(order.paid));
+          return label;
+        }
+
+        function renderOrders(selectedId) {
+          byId('orders').replaceChildren(...orders.map(o => orderOption(o, o.id === selectedId)));
+        }
+
+        // Reads JSON errors and plain-text errors alike.
+        async function readBody(response) {
+          const text = await response.text();
+          try { return JSON.parse(text); } catch { return { detail: text }; }
+        }
+
+        function show(status, body) {
+          const outcome = outcomes[status] ?? { name: 'none', style: 'bad', title: 'Something went wrong', message: () => 'Try again later.' };
+          byId('result').hidden = false;
+          byId('result').className = outcome.style;
+          byId('title').textContent = outcome.title;
+          byId('message').textContent = outcome.message(body);
+          byId('technical').textContent = `Union case: ${outcome.name}\nHTTP status: ${status}\n\n${JSON.stringify(body, null, 2)}`;
+          byId('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        byId('checkout').addEventListener('submit', async event => {
+          event.preventDefault();
+          const form = new FormData(event.target);
+          const orderId = Number(form.get('order'));
+
+          byId('pay').disabled = true;
+          try {
+            const response = await fetch(`/api/orders/${orderId}/payment`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ cardToken: form.get('card') })
+            });
+            const body = await readBody(response);
+            show(response.status, body);
+
+            if (response.status === 200) {
+              orders.find(o => o.id === orderId).paid = true;
+              renderOrders(orderId);
+            }
+          } catch {
+            show(0, { detail: 'The page could not reach the API.' });
+          } finally {
+            byId('pay').disabled = false;
+          }
+        });
+
+        renderOrders(orders[0].id);
+  </script>
+</body>
+</html>

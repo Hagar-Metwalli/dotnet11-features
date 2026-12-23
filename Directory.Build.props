@@ -1,0 +1,12 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- A union case that no switch arm handles must break the build, not production. -->
+    <WarningsAsErrors>CS8509</WarningsAsErrors>
+  </PropertyGroup>
+
+</Project>
