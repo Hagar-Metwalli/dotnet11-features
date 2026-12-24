@@ -36,16 +36,42 @@ Each lesson has a README with the problem, what solves it, and something to try 
 | 1 | [Union types](src/Payments.Api/Features/Day01UnionTypes/README.md) | `Pay()` returns `false` and nobody knows why |
 | 2 | [Exhaustive switch](src/Payments.Api/Features/Day02ExhaustiveSwitch/README.md) | A new payment status is added and one place forgets it |
 
-## Structure
+## Where each lesson is
+
+`[DAY 1]` and `[DAY 2]` show which files belong to which lesson. `[SETUP]` files only list and run the lessons.
 
 ```text
-src/
-  Payments.Core            Orders, payment rules, and the unions. No dependencies.
-  Payments.Infrastructure  In-memory orders and a fake payment gateway.
-  Payments.Api             The API, the pages, and one folder for each lesson in Features/.
-tests/
-  Payments.Core.Tests      Tests for the payment rules.
+dotnet11-features
+|-- Payments.slnx                               open this in Visual Studio
+|-- src
+|   |-- Payments.Core                           payment rules, no dependencies
+|   |   |-- Payments
+|   |       |-- PaymentResult.cs                [DAY 1] every way a payment can end
+|   |       |-- PaymentService.cs               [DAY 1] pays, and returns one of them
+|   |
+|   |-- Payments.Infrastructure                 in-memory orders, fake payment gateway
+|   |
+|   |-- Payments.Api
+|       |-- Http
+|       |   |-- PaymentResponses.cs             [DAY 2] the switch that handles every case
+|       |-- Features
+|           |-- IFeature.cs                     [SETUP] what every lesson must have
+|           |-- FeatureCatalog.cs               [SETUP] the list of lessons
+|           |-- Day01UnionTypes
+|           |   |-- README.md                   [DAY 1] problem, solution, try it
+|           |   |-- UnionTypesFeature.cs        [SETUP] adds the lesson to the home page
+|           |-- Day02ExhaustiveSwitch
+|               |-- README.md                   [DAY 2] problem, solution, try it
+|               |-- ExhaustiveSwitchFeature.cs  [DAY 2] a switch that forgets a case, on purpose
+|
+|-- tests
+    |-- Payments.Core.Tests                     tests for the payment rules
 ```
+
+Open the files in this order:
+
+- **Day 1:** [PaymentResult.cs](src/Payments.Core/Payments/PaymentResult.cs), then [PaymentService.cs](src/Payments.Core/Payments/PaymentService.cs)
+- **Day 2:** [PaymentResponses.cs](src/Payments.Api/Http/PaymentResponses.cs), then [ExhaustiveSwitchFeature.cs](src/Payments.Api/Features/Day02ExhaustiveSwitch/ExhaustiveSwitchFeature.cs)
 
 Run the tests with `dotnet test`. All the requests are also in `src/Payments.Api/Payments.Api.http`.
 
@@ -53,7 +79,7 @@ Run the tests with `dotnet test`. All the requests are also in `src/Payments.Api
 
 1. Create a folder in `src/Payments.Api/Features` with a class that implements `IFeature`, and a README.
 2. Add the class to `FeatureCatalog`, and a profile with its day number to `launchSettings.json`.
-3. Add a row to the table above.
+3. Add a row to the lessons table, mark its files in the tree with `[DAY N]`, and add them to the reading order.
 
 ## Not production code
 
