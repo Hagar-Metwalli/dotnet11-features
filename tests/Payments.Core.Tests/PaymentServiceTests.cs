@@ -37,6 +37,20 @@ public class PaymentServiceTests
     }
 
     [Fact]
+    public async Task Pending_charge_is_not_sent_to_the_gateway_twice()
+    {
+        var gateway = new StubGateway(new ChargePending("P-1"));
+
+        var first = await PayAsync(1, gateway);
+        var second = await PayAsync(1, gateway);
+
+        Assert.True(first is Pending { PaymentId: "P-1" });
+        Assert.True(second is Pending { PaymentId: "P-1" });
+        Assert.Equal(1, gateway.Calls);
+        Assert.Null(_orders.Order.PaidAt);
+    }
+
+    [Fact]
     public async Task Missing_order_returns_OrderNotFound_without_charging()
     {
         var gateway = new StubGateway(new ChargeApproved("R-1"));

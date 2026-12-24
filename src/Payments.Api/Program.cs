@@ -1,3 +1,4 @@
+using Payments.Api.Features;
 using Payments.Core.Gateway;
 using Payments.Core.Orders;
 using Payments.Core.Payments;
@@ -19,5 +20,6 @@ app.UseExceptionHandler();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapControllers();
+app.MapFeatures();
 
 app.Run();

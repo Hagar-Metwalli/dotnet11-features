@@ -137,6 +137,7 @@
   </style>
 </head>
 <body>
+  <p><a href="/">All lessons</a></p>
   <h1>Checkout</h1>
 
   <form id="checkout">
@@ -158,6 +159,10 @@
       <label class="option">
         <input type="radio" name="card" value="tok_expired_card">
         <span class="text">Card ending 0069 <small>Expired</small></span>
+      </label>
+      <label class="option">
+        <input type="radio" name="card" value="tok_pending">
+        <span class="text">Card ending 3220 <small>The bank confirms later</small></span>
       </label>
       <label class="option">
         <input type="radio" name="card" value="tok_gateway_down">
@@ -192,6 +197,7 @@
         // One entry for each case of the PaymentResult union.
         const outcomes = {
           200: { name: 'Paid',               style: 'good', title: 'Payment complete',       message: b => `You paid ${money(b.amount)}. Receipt: ${b.receiptId}` },
+          202: { name: 'Pending',            style: 'wait', title: 'Waiting for the bank',   message: b => `Do not pay again. Payment number: ${b.paymentId}` },
           402: { name: 'CardDeclined',       style: 'bad',  title: 'Card declined',          message: b => `${b.detail}. Try another card.` },
           404: { name: 'OrderNotFound',      style: 'bad',  title: 'Order not found',        message: () => 'This order no longer exists. Check your orders list.' },
           409: { name: 'AlreadyPaid',        style: 'good', title: 'Already paid',           message: () => 'You paid for this order before. You were not charged again.' },

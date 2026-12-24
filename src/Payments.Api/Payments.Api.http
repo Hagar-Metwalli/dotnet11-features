@@ -1,5 +1,7 @@
 @host = http://localhost:5080
 
+### ---------- Day 1: union types ----------
+
 ### Paid: 200 (send it twice to get AlreadyPaid: 409)
 POST {{host}}/api/orders/1/payment
 Content-Type: application/json
@@ -29,3 +31,17 @@ POST {{host}}/api/orders/2/payment
 Content-Type: application/json
 
 { "cardToken": "tok_success" }
+
+### ---------- Day 2: exhaustive switch ----------
+
+### Pending: 202 (send it twice: the same payment number comes back, with no second charge)
+POST {{host}}/api/orders/3/payment
+Content-Type: application/json
+
+{ "cardToken": "tok_pending" }
+
+### The new case is handled: 202
+GET {{host}}/features/02-exhaustive-switch/handled
+
+### The new case was forgotten: 500
+GET {{host}}/features/02-exhaustive-switch/forgotten

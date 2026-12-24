@@ -12,6 +12,7 @@ public sealed class FakePaymentGateway : IPaymentGateway
             "tok_success" => new ChargeApproved($"R-{Guid.NewGuid():N}"),
             "tok_insufficient_funds" => new ChargeRefused("Insufficient funds"),
             "tok_expired_card" => new ChargeRefused("The card has expired"),
+            "tok_pending" => new ChargePending($"P-{Guid.NewGuid():N}"),
             "tok_gateway_down" => new GatewayUnreachable(),
             _ => new ChargeRefused("Unknown card"),
         };
