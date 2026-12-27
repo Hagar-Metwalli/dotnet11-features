@@ -45,3 +45,11 @@ GET {{host}}/features/02-exhaustive-switch/handled
 
 ### The new case was forgotten: 500
 GET {{host}}/features/02-exhaustive-switch/forgotten
+
+### ---------- Day 3: closed hierarchies ----------
+
+### Cash refund with a closed base class: asks for a bank account
+GET {{host}}/features/03-closed-hierarchies/closed
+
+### Cash refund with an open base class: sends the money to a card that does not exist
+GET {{host}}/features/03-closed-hierarchies/open

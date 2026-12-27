@@ -35,10 +35,11 @@ Each lesson has a README with the problem, what solves it, and something to try 
 |---|---|---|
 | 1 | [Union types](src/Payments.Api/Features/Day01UnionTypes/README.md) | `Pay()` returns `false` and nobody knows why |
 | 2 | [Exhaustive switch](src/Payments.Api/Features/Day02ExhaustiveSwitch/README.md) | A new payment status is added and one place forgets it |
+| 3 | [Closed hierarchies](src/Payments.Api/Features/Day03ClosedHierarchies/README.md) | A cash customer is told the refund went to a card |
 
 ## Where each lesson is
 
-`[DAY 1]` and `[DAY 2]` show which files belong to which lesson. `[SETUP]` files only list and run the lessons.
+`[DAY N]` marks show which files belong to which lesson. `[SETUP]` files only list and run the lessons.
 
 ```text
 dotnet11-features
@@ -48,6 +49,9 @@ dotnet11-features
 |   |   |-- Payments
 |   |       |-- PaymentResult.cs                [DAY 1] every way a payment can end
 |   |       |-- PaymentService.cs               [DAY 1] pays, and returns one of them
+|   |   |-- Refunds
+|   |       |-- CompletedPayment.cs             [DAY 3] the closed list of payment kinds
+|   |       |-- RefundPolicy.cs                 [DAY 3] where each refund goes
 |   |
 |   |-- Payments.Infrastructure                 in-memory orders, fake payment gateway
 |   |
@@ -61,8 +65,11 @@ dotnet11-features
 |           |   |-- README.md                   [DAY 1] problem, solution, try it
 |           |   |-- UnionTypesFeature.cs        [SETUP] adds the lesson to the home page
 |           |-- Day02ExhaustiveSwitch
-|               |-- README.md                   [DAY 2] problem, solution, try it
-|               |-- ExhaustiveSwitchFeature.cs  [DAY 2] a switch that forgets a case, on purpose
+|           |   |-- README.md                   [DAY 2] problem, solution, try it
+|           |   |-- ExhaustiveSwitchFeature.cs  [DAY 2] a switch that forgets a case, on purpose
+|           |-- Day03ClosedHierarchies
+|               |-- README.md                   [DAY 3] problem, solution, try it
+|               |-- ClosedHierarchiesFeature.cs [DAY 3] the same switch over an open base class
 |
 |-- tests
     |-- Payments.Core.Tests                     tests for the payment rules
@@ -72,6 +79,7 @@ Open the files in this order:
 
 - **Day 1:** [PaymentResult.cs](src/Payments.Core/Payments/PaymentResult.cs), then [PaymentService.cs](src/Payments.Core/Payments/PaymentService.cs)
 - **Day 2:** [PaymentResponses.cs](src/Payments.Api/Http/PaymentResponses.cs), then [ExhaustiveSwitchFeature.cs](src/Payments.Api/Features/Day02ExhaustiveSwitch/ExhaustiveSwitchFeature.cs)
+- **Day 3:** [CompletedPayment.cs](src/Payments.Core/Refunds/CompletedPayment.cs), then [RefundPolicy.cs](src/Payments.Core/Refunds/RefundPolicy.cs)
 
 Run the tests with `dotnet test`. All the requests are also in `src/Payments.Api/Payments.Api.http`.
 

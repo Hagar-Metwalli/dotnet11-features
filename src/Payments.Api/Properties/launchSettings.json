@@ -25,6 +25,15 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "LESSON": "2"
       }
+    },
+    "Day03ClosedHierarchies": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "LESSON": "3"
+      }
     }
   }
 }
