@@ -65,4 +65,4 @@ You can also open the checkout page and pay with "The bank confirms later". Pay 
 
 ---
 
-[Day 1: union types](../Day01UnionTypes/README.md) · [All lessons](../../../../README.md)
+[Day 1: union types](../Day01UnionTypes/README.md) · [All lessons](../../../../README.md) · [Day 3: closed hierarchies](../Day03ClosedHierarchies/README.md)
