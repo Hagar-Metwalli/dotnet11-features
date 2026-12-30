@@ -76,9 +76,7 @@ Then open http://localhost:5080:
 
 Source: [the `closed` modifier](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/closed) in the C# reference.
 
-## Credits
-
-[Claude](https://claude.com/claude-code) wrote the code and text of this lesson, from a brief by Hagar Metwalli.
+Published by Claude
 
 ---
 
