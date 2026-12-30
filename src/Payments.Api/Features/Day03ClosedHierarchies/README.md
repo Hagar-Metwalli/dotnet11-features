@@ -78,4 +78,4 @@ Source: [the `closed` modifier](https://learn.microsoft.com/en-us/dotnet/csharp/
 
 ---
 
-[Day 2: exhaustive switch](../Day02ExhaustiveSwitch/README.md) · [All lessons](../../../../README.md)
+[Day 2: exhaustive switch](../Day02ExhaustiveSwitch/README.md) · [All lessons](../../../../README.md) · [Day 4: union or closed](../Day04UnionOrClosed/README.md)

@@ -1,6 +1,7 @@
 using Payments.Api.Features.Day01UnionTypes;
 using Payments.Api.Features.Day02ExhaustiveSwitch;
 using Payments.Api.Features.Day03ClosedHierarchies;
+using Payments.Api.Features.Day04UnionOrClosed;
 
 namespace Payments.Api.Features;
 
@@ -12,6 +13,7 @@ public static class FeatureCatalog
         new UnionTypesFeature(),
         new ExhaustiveSwitchFeature(),
         new ClosedHierarchiesFeature(),
+        new UnionOrClosedFeature(),
     ];
 
     /// <summary>Maps every lesson, or only one when the LESSON setting holds its day number.</summary>

@@ -53,3 +53,14 @@ GET {{host}}/features/03-closed-hierarchies/closed
 
 ### Cash refund with an open base class: sends the money to a card that does not exist
 GET {{host}}/features/03-closed-hierarchies/open
+
+### ---------- Day 4: union or closed ----------
+
+### Receipt for a paid order: order and amount come from the closed base
+GET {{host}}/features/04-union-or-closed/paid
+
+### Unknown order with a union: 404
+GET {{host}}/features/04-union-or-closed/unknown
+
+### Unknown order with everything under one base class: 200 and a receipt for 0 EGP
+GET {{host}}/features/04-union-or-closed/unknown-forced
